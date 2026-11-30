@@ -1,0 +1,72 @@
+<div class="app" [class.dark]="dark()">
+  <div class="container">
+    <div class="top">
+      <h1>Pokédex</h1>
+      <button class="btn" (click)="toggleDark()">
+        {{ dark() ? '☀️ Modo claro' : '🌙 Modo oscuro' }}
+      </button>
+    </div>
+
+    <input
+      type="text"
+      placeholder="Buscar Pokémon..."
+      [value]="search()"
+      (input)="onSearch($event)"
+    />
+
+    <div class="actions">
+      <button class="btn" [class.active]="onlyFavs()" (click)="toggleOnlyFavs()">
+        ❤️ Favoritos ({{ favorites().length }})
+      </button>
+    </div>
+
+    @if (loading()) {
+      <p>Cargando...</p>
+    }
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <div class="grid">
+      @for (p of filtered(); track p.name) {
+        <div class="card" (click)="select(p.name)">
+          <button class="fav" (click)="toggleFav(p.name, $event)">
+            {{ isFav(p.name) ? '❤️' : '🤍' }}
+          </button>
+          <img [src]="getImage(getId(p.url))" [alt]="p.name" />
+          <h3>{{ p.name }}</h3>
+        </div>
+      }
+    </div>
+
+    <div class="pager">
+      <button class="btn" (click)="prev()" [disabled]="page() === 0">⬅️ Anterior</button>
+      <span>Página {{ page() + 1 }}</span>
+      <button class="btn" (click)="next()">Siguiente ➡️</button>
+    </div>
+  </div>
+
+  @if (selected(); as pk) {
+    <div class="overlay" (click)="close()">
+      <div class="detail" (click)="$event.stopPropagation()">
+        <img [src]="getImage(pk.id)" [alt]="pk.name" />
+        <h2>{{ pk.name }} #{{ pk.id }}</h2>
+        <p>Altura: {{ pk.height }} | Peso: {{ pk.weight }}</p>
+        <p>
+          Tipos:
+          @for (t of pk.types; track t.type.name) {
+            <span class="badge">{{ t.type.name }}</span>
+          }
+        </p>
+        <p>
+          Habilidades:
+          @for (a of pk.abilities; track a.ability.name) {
+            <span class="badge">{{ a.ability.name }}</span>
+          }
+        </p>
+        <button class="btn" (click)="close()">Cerrar</button>
+      </div>
+    </div>
+  }
+</div>
