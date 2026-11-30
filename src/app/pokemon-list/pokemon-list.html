@@ -72,6 +72,7 @@
       <div class="detail" (click)="$event.stopPropagation()">
         <img [src]="getImage(pk.id)" [alt]="pk.name" />
         <h2>{{ pk.name }} #{{ pk.id }}</h2>
+        <button class="btn cry" (click)="playCry(pk)">🔊 Escuchar grito</button>
         <p>Altura: {{ pk.height }} | Peso: {{ pk.weight }}</p>
 
         <p>

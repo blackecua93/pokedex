@@ -26,6 +26,7 @@ export class PokemonList {
   pageSize = 20;
 
   selectedType = signal('all');
+  private audio: HTMLAudioElement | null = null;
   compareMode = signal(false);
 compareNames = signal<string[]>([]);
 compareResult = signal<{ a: PokemonDetail; b: PokemonDetail } | null>(null);
@@ -155,8 +156,11 @@ private read<T>(key: string, fallback: T): T {
   }
 
   select(nameOrId: string) {
-    this.service.getDetail(nameOrId).subscribe((detail) => this.selected.set(detail));
-  }
+  this.service.getDetail(nameOrId).subscribe((detail) => {
+    this.selected.set(detail);
+    this.playCry(detail);
+  });
+}
 
   close() {
     this.selected.set(null);
@@ -204,5 +208,13 @@ winnerText(a: PokemonDetail, b: PokemonDetail): string {
   const tb = this.total(b);
   if (ta === tb) return '¡Empate!';
   return `🏆 Gana ${ta > tb ? a.name : b.name}`;
+}
+playCry(pk: PokemonDetail) {
+  if (!this.isBrowser || !pk.cries?.latest) return;
+
+  this.audio?.pause();
+  this.audio = new Audio(pk.cries.latest);
+  this.audio.volume = 0.5;
+  this.audio.play().catch(() => {});
 }
 }

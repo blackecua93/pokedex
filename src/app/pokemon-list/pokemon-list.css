@@ -113,3 +113,6 @@ input { border: 3px solid #1f2937; border-radius: 10px; }
 .detail h2 { font-family: 'Press Start 2P', sans-serif; font-size: 14px; line-height: 1.6; }
 
 .pager span { font-family: 'Press Start 2P', sans-serif; font-size: 11px; }
+.btn.cry { margin: 8px 0; background: #facc15; color: #1f2937; border-color: #a16207; box-shadow: 0 3px 0 #a16207; }
+.btn.cry:hover { background: #eab308; }
+.btn.cry:active { transform: translateY(2px); box-shadow: 0 1px 0 #a16207; }
