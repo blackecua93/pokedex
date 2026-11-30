@@ -1,6 +1,7 @@
 import { Component, inject, signal, computed, effect, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { PokemonService, PokemonItem, PokemonDetail } from '../pokemon';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-pokemon-list',
@@ -25,6 +26,9 @@ export class PokemonList {
   pageSize = 20;
 
   selectedType = signal('all');
+  compareMode = signal(false);
+compareNames = signal<string[]>([]);
+compareResult = signal<{ a: PokemonDetail; b: PokemonDetail } | null>(null);
   typeList = [
     'all', 'fire', 'water', 'grass', 'electric', 'psychic',
     'ice', 'dragon', 'ghost', 'bug', 'normal', 'poison', 'ground', 'rock',
@@ -157,4 +161,48 @@ private read<T>(key: string, fallback: T): T {
   close() {
     this.selected.set(null);
   }
+  toggleCompare() {
+  this.compareMode.update((v) => !v);
+  this.compareNames.set([]);
+  this.compareResult.set(null);
+}
+
+onCardClick(name: string) {
+  if (!this.compareMode()) {
+    this.select(name);
+    return;
+  }
+
+  const current = this.compareNames();
+  if (current.includes(name)) {
+    this.compareNames.set(current.filter((n) => n !== name));
+    return;
+  }
+
+  const updated = [...current, name].slice(-2);
+  this.compareNames.set(updated);
+
+  if (updated.length === 2) {
+    forkJoin([
+      this.service.getDetail(updated[0]),
+      this.service.getDetail(updated[1]),
+    ]).subscribe(([a, b]) => this.compareResult.set({ a, b }));
+  }
+}
+
+closeCompare() {
+  this.compareResult.set(null);
+  this.compareNames.set([]);
+}
+
+total(pk: PokemonDetail): number {
+  return pk.stats.reduce((sum, s) => sum + s.base_stat, 0);
+}
+
+winnerText(a: PokemonDetail, b: PokemonDetail): string {
+  const ta = this.total(a);
+  const tb = this.total(b);
+  if (ta === tb) return '¡Empate!';
+  return `🏆 Gana ${ta > tb ? a.name : b.name}`;
+}
 }

@@ -15,6 +15,7 @@
     />
 
     <div class="actions">
+      <button class="btn" [class.active]="compareMode()" (click)="toggleCompare()">⚔️ Comparar</button>
       <button class="btn" [class.active]="onlyFavs()" (click)="toggleOnlyFavs()">
         ❤️ Favoritos ({{ favorites().length }})
       </button>
@@ -35,6 +36,9 @@
     </div>
 
     @if (loading()) {
+      @if (compareMode()) {
+  <p class="hint">Elige 2 Pokémon para comparar ({{ compareNames().length }}/2)</p>
+}
       <p>Cargando...</p>
     }
 
@@ -44,7 +48,7 @@
 
     <div class="grid">
       @for (p of filtered(); track p.name) {
-        <div class="card" (click)="select(p.name)">
+        <div class="card" [class.picked]="compareNames().includes(p.name)" (click)="onCardClick(p.name)">
           <button class="fav" (click)="toggleFav(p.name, $event)">
             {{ isFav(p.name) ? '❤️' : '🤍' }}
           </button>
@@ -77,6 +81,43 @@
             </span>
           }
         </p>
+
+        @if (compareResult(); as cmp) {
+  <div class="overlay" (click)="closeCompare()">
+    <div class="detail compare" (click)="$event.stopPropagation()">
+      <h2>⚔️ Comparación</h2>
+
+      <div class="vs">
+        <div>
+          <img [src]="getImage(cmp.a.id)" [alt]="cmp.a.name" />
+          <h3>{{ cmp.a.name }}</h3>
+        </div>
+        <span class="vs-text">VS</span>
+        <div>
+          <img [src]="getImage(cmp.b.id)" [alt]="cmp.b.name" />
+          <h3>{{ cmp.b.name }}</h3>
+        </div>
+      </div>
+
+      @for (s of cmp.a.stats; track s.stat.name; let i = $index) {
+        <div class="row">
+          <span class="val" [class.win]="s.base_stat > cmp.b.stats[i].base_stat">{{ s.base_stat }}</span>
+          <span class="label">{{ s.stat.name }}</span>
+          <span class="val" [class.win]="cmp.b.stats[i].base_stat > s.base_stat">{{ cmp.b.stats[i].base_stat }}</span>
+        </div>
+      }
+
+      <div class="row total">
+        <span class="val" [class.win]="total(cmp.a) > total(cmp.b)">{{ total(cmp.a) }}</span>
+        <span class="label">Total</span>
+        <span class="val" [class.win]="total(cmp.b) > total(cmp.a)">{{ total(cmp.b) }}</span>
+      </div>
+
+      <p class="winner">{{ winnerText(cmp.a, cmp.b) }}</p>
+      <button class="btn" (click)="closeCompare()">Cerrar</button>
+    </div>
+  </div>
+}
 
         <div class="stats">
           @for (s of pk.stats; track s.stat.name) {

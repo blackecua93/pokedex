@@ -45,3 +45,19 @@ input { width: 100%; padding: 10px; font-size: 16px; margin: 15px 0; box-sizing:
 .fill { height: 100%; background: linear-gradient(90deg, #22c55e, #3b82f6); border-radius: 5px; transition: width 0.4s; }
 
 .error { color: red; }
+.hint { background: #fef3c7; color: #92400e; padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+.card.picked { border: 3px solid #e11d48; background: rgba(225, 29, 72, 0.08); }
+
+.detail.compare { width: 420px; }
+.vs { display: flex; justify-content: space-around; align-items: center; }
+.vs img { width: 110px; }
+.vs h3 { text-transform: capitalize; margin: 0; }
+.vs-text { font-weight: bold; font-size: 22px; color: #e11d48; }
+
+.row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #ddd; font-size: 14px; }
+.dark .row { border-color: #555; }
+.row .label { text-transform: capitalize; flex: 1; text-align: center; color: #888; }
+.row .val { width: 50px; font-weight: bold; }
+.row .val.win { color: #16a34a; font-size: 16px; }
+.row.total { font-weight: bold; }
+.winner { font-size: 20px; font-weight: bold; text-transform: capitalize; margin: 15px 0; }
