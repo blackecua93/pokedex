@@ -1,4 +1,5 @@
-import { Component, inject, signal, computed, effect } from '@angular/core';
+import { Component, inject, signal, computed, effect, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { PokemonService, PokemonItem, PokemonDetail } from '../pokemon';
 
 @Component({
@@ -9,6 +10,7 @@ import { PokemonService, PokemonItem, PokemonDetail } from '../pokemon';
 })
 export class PokemonList {
   private service = inject(PokemonService);
+  private isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   pokemons = signal<PokemonItem[]>([]);
   search = signal('');
@@ -46,22 +48,22 @@ export class PokemonList {
   constructor() {
     this.load();
 
-    effect(() => {
-      if (typeof localStorage === 'undefined') return;
-      localStorage.setItem('favorites', JSON.stringify(this.favorites()));
-      localStorage.setItem('dark', JSON.stringify(this.dark()));
-    });
+   effect(() => {
+    if (!this.isBrowser) return;
+    localStorage.setItem('favorites', JSON.stringify(this.favorites()));
+    localStorage.setItem('dark', JSON.stringify(this.dark()));
+  });
   }
 
-  private read<T>(key: string, fallback: T): T {
-    if (typeof localStorage === 'undefined') return fallback;
-    try {
-      const value = localStorage.getItem(key);
-      return value ? JSON.parse(value) : fallback;
-    } catch {
-      return fallback;
-    }
+private read<T>(key: string, fallback: T): T {
+  if (!this.isBrowser) return fallback;
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch {
+    return fallback;
   }
+}
 
   load() {
     this.loading.set(true);
@@ -83,6 +85,8 @@ export class PokemonList {
       },
     });
   }
+
+  
 
   setType(type: string) {
     this.selectedType.set(type);
