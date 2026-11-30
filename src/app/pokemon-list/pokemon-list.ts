@@ -1,4 +1,4 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed, effect } from '@angular/core';
 import { PokemonService, PokemonItem, PokemonDetail } from '../pokemon';
 
 @Component({
@@ -16,11 +16,24 @@ export class PokemonList {
   error = signal('');
   selected = signal<PokemonDetail | null>(null);
 
-  dark = signal(false);
-  favorites = signal<string[]>([]);
+  dark = signal<boolean>(this.read('dark', false));
+  favorites = signal<string[]>(this.read('favorites', []));
   onlyFavs = signal(false);
   page = signal(0);
   pageSize = 20;
+
+  selectedType = signal('all');
+  typeList = [
+    'all', 'fire', 'water', 'grass', 'electric', 'psychic',
+    'ice', 'dragon', 'ghost', 'bug', 'normal', 'poison', 'ground', 'rock',
+  ];
+  typeColors: Record<string, string> = {
+    all: '#3b82f6', fire: '#f97316', water: '#3b82f6', grass: '#22c55e',
+    electric: '#eab308', psychic: '#ec4899', ice: '#06b6d4', dragon: '#7c3aed',
+    ghost: '#6d28d9', bug: '#84cc16', normal: '#9ca3af', poison: '#a855f7',
+    ground: '#b45309', rock: '#78716c', flying: '#60a5fa', fighting: '#dc2626',
+    steel: '#64748b', fairy: '#f472b6', dark: '#374151',
+  };
 
   filtered = computed(() =>
     this.pokemons().filter(
@@ -32,11 +45,34 @@ export class PokemonList {
 
   constructor() {
     this.load();
+
+    effect(() => {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem('favorites', JSON.stringify(this.favorites()));
+      localStorage.setItem('dark', JSON.stringify(this.dark()));
+    });
+  }
+
+  private read<T>(key: string, fallback: T): T {
+    if (typeof localStorage === 'undefined') return fallback;
+    try {
+      const value = localStorage.getItem(key);
+      return value ? JSON.parse(value) : fallback;
+    } catch {
+      return fallback;
+    }
   }
 
   load() {
     this.loading.set(true);
-    this.service.getList(this.pageSize, this.page() * this.pageSize).subscribe({
+    this.error.set('');
+
+    const request =
+      this.selectedType() === 'all'
+        ? this.service.getList(this.pageSize, this.page() * this.pageSize)
+        : this.service.getByType(this.selectedType());
+
+    request.subscribe({
       next: (res) => {
         this.pokemons.set(res.results);
         this.loading.set(false);
@@ -46,6 +82,16 @@ export class PokemonList {
         this.loading.set(false);
       },
     });
+  }
+
+  setType(type: string) {
+    this.selectedType.set(type);
+    this.page.set(0);
+    this.load();
+  }
+
+  typeColor(type: string): string {
+    return this.typeColors[type] ?? '#999999';
   }
 
   next() {
@@ -58,6 +104,15 @@ export class PokemonList {
       this.page.update((p) => p - 1);
       this.load();
     }
+  }
+
+  random() {
+    const id = Math.floor(Math.random() * 1025) + 1;
+    this.select(String(id));
+  }
+
+  barWidth(value: number): number {
+    return Math.min(100, (value / 150) * 100);
   }
 
   toggleDark() {
@@ -91,8 +146,8 @@ export class PokemonList {
     this.search.set((event.target as HTMLInputElement).value);
   }
 
-  select(name: string) {
-    this.service.getDetail(name).subscribe((detail) => this.selected.set(detail));
+  select(nameOrId: string) {
+    this.service.getDetail(nameOrId).subscribe((detail) => this.selected.set(detail));
   }
 
   close() {

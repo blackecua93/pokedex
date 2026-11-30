@@ -18,6 +18,20 @@
       <button class="btn" [class.active]="onlyFavs()" (click)="toggleOnlyFavs()">
         ❤️ Favoritos ({{ favorites().length }})
       </button>
+      <button class="btn" (click)="random()">🎲 Aleatorio</button>
+    </div>
+
+    <div class="types">
+      @for (t of typeList; track t) {
+        <button
+          class="type-btn"
+          [style.background]="selectedType() === t ? typeColor(t) : null"
+          [class.on]="selectedType() === t"
+          (click)="setType(t)"
+        >
+          {{ t === 'all' ? 'Todos' : t }}
+        </button>
+      }
     </div>
 
     @if (loading()) {
@@ -34,17 +48,19 @@
           <button class="fav" (click)="toggleFav(p.name, $event)">
             {{ isFav(p.name) ? '❤️' : '🤍' }}
           </button>
-          <img [src]="getImage(getId(p.url))" [alt]="p.name" />
+          <img [src]="getImage(getId(p.url))" [alt]="p.name" loading="lazy" />
           <h3>{{ p.name }}</h3>
         </div>
       }
     </div>
 
-    <div class="pager">
-      <button class="btn" (click)="prev()" [disabled]="page() === 0">⬅️ Anterior</button>
-      <span>Página {{ page() + 1 }}</span>
-      <button class="btn" (click)="next()">Siguiente ➡️</button>
-    </div>
+    @if (selectedType() === 'all') {
+      <div class="pager">
+        <button class="btn" (click)="prev()" [disabled]="page() === 0">⬅️ Anterior</button>
+        <span>Página {{ page() + 1 }}</span>
+        <button class="btn" (click)="next()">Siguiente ➡️</button>
+      </div>
+    }
   </div>
 
   @if (selected(); as pk) {
@@ -53,16 +69,31 @@
         <img [src]="getImage(pk.id)" [alt]="pk.name" />
         <h2>{{ pk.name }} #{{ pk.id }}</h2>
         <p>Altura: {{ pk.height }} | Peso: {{ pk.weight }}</p>
+
         <p>
-          Tipos:
           @for (t of pk.types; track t.type.name) {
-            <span class="badge">{{ t.type.name }}</span>
+            <span class="badge" [style.background]="typeColor(t.type.name)">
+              {{ t.type.name }}
+            </span>
           }
         </p>
+
+        <div class="stats">
+          @for (s of pk.stats; track s.stat.name) {
+            <div class="stat">
+              <span class="stat-name">{{ s.stat.name }}</span>
+              <div class="bar">
+                <div class="fill" [style.width.%]="barWidth(s.base_stat)"></div>
+              </div>
+              <span class="stat-val">{{ s.base_stat }}</span>
+            </div>
+          }
+        </div>
+
         <p>
           Habilidades:
           @for (a of pk.abilities; track a.ability.name) {
-            <span class="badge">{{ a.ability.name }}</span>
+            <span class="badge gray">{{ a.ability.name }}</span>
           }
         </p>
         <button class="btn" (click)="close()">Cerrar</button>
